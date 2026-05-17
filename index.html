@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ListaCerta – Inteligente & Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --cor-primaria: #00cf71;
+      --cor-secundaria: #1a1a2e;
+      --cor-fundo: #f0f2f5;
+      --cor-card: #ffffff;
+      --cor-texto: #1a1a2e;
+      --cor-texto-suave: #64748b;
+      --cor-erro: #ff4757;
+      --borda-suave: #e2e8f0;
+      --sombra: 0 10px 25px rgba(0, 0, 0, 0.05);
+      --gradiente: linear-gradient(135deg, #00cf71 0%, #00a359 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+
+    body {
+      background-color: var(--cor-fundo);
+      color: var(--cor-texto);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--cor-secundaria);
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+      border-bottom-left-radius: 30px;
+      border-bottom-right-radius: 30px;
+      box-shadow: var(--sombra);
+    }
+
+    main { flex: 1; padding: 20px 16px; margin-top: -30px; }
+
+    .container {
+      max-width: 500px;
+      width: 100%;
+      margin: 0 auto;
+      background-color: var(--cor-card);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--sombra);
+    }
+
+    .input-group-wrapper { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+
+    .voice-input-container { position: relative; }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid var(--borda-suave);
+      font-size: 1rem;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus { border-color: var(--cor-primaria); background: #fff; }
+
+    .btn-voice {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #f0f2f5;
+      border: none;
+      color: var(--cor-texto-suave);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+    }
+
+    .btn-voice.recording {
+      background: var(--cor-erro);
+      color: white;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: translateY(-50%) scale(1); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4); }
+      70% { transform: translateY(-50%) scale(1.1); box-shadow: 0 0 0 10px rgba(255, 71, 87, 0); }
+      100% { transform: translateY(-50%) scale(1); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+    }
+
+    .btn-add {
+      background: var(--gradiente);
+      color: white;
+      border: none;
+      padding: 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 207, 113, 0.3);
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+
+    .item-left { display: flex; align-items: center; gap: 12px; }
+    .checkbox-custom { width: 22px; height: 22px; accent-color: var(--cor-primaria); cursor: pointer; }
+    
+    .item-name { font-weight: 600; display: block; }
+    .item-sub { font-size: 0.85rem; color: var(--cor-texto-suave); }
+
+    .btn-delete { color: #cbd5e1; background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.1rem; }
+    .btn-delete:hover { color: var(--cor-erro); }
+
+    .item-comprado { opacity: 0.5; background: #eee; }
+    .item-comprado .item-name { text-decoration: line-through; }
+
+    .foot-total {
+      background: var(--cor-secundaria);
+      color: white;
+      padding: 20px;
+      border-radius: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .total-value { font-size: 1.3rem; font-weight: 700; color: var(--cor-primaria); }
+
+    /* --- VERSÃO PREMIUM DO CARROSSEL DE PUBLICIDADE --- */
+    .publicidade-carrossel {
+      max-width: 500px;
+      width: 100%;
+      margin: 24px auto 0 auto;
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+    }
+
+    .carrossel-track {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      width: 100%;
+    }
+
+    .carrossel-item {
+      min-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .publicidade-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      color: var(--cor-texto);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: left;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .publicidade-link:hover {
+      background: rgba(248, 250, 252, 0.7);
+    }
+
+    .publicidade-link:hover .publicidade-seta {
+      transform: translateX(4px);
+      color: var(--cor-primaria);
+    }
+
+    .publicidade-tag {
+      font-size: 0.65rem;
+      background: var(--cor-secundaria);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .publicidade-texto {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #334155;
+    }
+
+    .publicidade-seta {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    /* Indicadores Slim Elegantes */
+    .carrossel-indicadores {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      padding-bottom: 12px;
+      background: transparent;
+    }
+
+    .indicador {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+    }
+
+    .indicador.ativo {
+      background: var(--cor-primaria);
+      width: 14px;
+      border-radius: 3px;
+    }
+
+    .footer-fixed { text-align: center; padding: 25px; color: var(--cor-texto-suave); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ListaCerta</h1>
+    <p>Sua lista de compras inteligente</p>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="input-group-wrapper">
+        <div class="voice-input-container">
+          <input type="text" id="nomeItem" placeholder="O que vamos comprar?" autocomplete="off" />
+          <button id="btnVoz" class="btn-voice" title="Falar nome do produto">
+            <i class="fas fa-microphone"></i>
+          </button>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+          <input type="number" id="quantidadeItem" placeholder="Qtd" min="1" value="1" style="flex: 1;"/>
+          <input type="number" id="precoItem" placeholder="R$ Unitário" step="0.01" style="flex: 2;"/>
+        </div>
+
+        <button id="addBtn" class="btn-add">ADICIONAR ITEM</button>
+      </div>
+
+      <div id="itensLista"></div>
+
+      <div class="foot-total">
+        <span>Total a pagar</span>
+        <span id="totalPreco" class="total-value">R$ 0,00</span>
+      </div>
+    </div>
+
+    <!-- Carrossel de Publicidade Premium -->
+    <div class="publicidade-carrossel">
+      <div class="carrossel-track" id="carrosselTrack">
+        
+        <!-- Slide 1 (Link Solicitado) -->
+        <div class="carrossel-item">
+          <a href="https://clickpromo.app/vini1" target="_blank" rel="noopener" class="publicidade-link">
+            <span class="publicidade-tag" style="background: var(--cor-primaria);">Oferta</span>
+            <span class="publicidade-texto">Confira as melhores ofertas selecionadas para você!</span>
+            <i class="fas fa-arrow-right publicidade-seta"></i>
+          </a>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="carrossel-item">
+          <a href="https://clickpromo.app/vini1" target="_blank" rel="noopener" class="publicidade-link">
+            <span class="publicidade-tag">Cupom</span>
+            <span class="publicidade-texto">Economize muito mais no mercado hoje. Clique aqui!</span>
+            <i class="fas fa-arrow-right publicidade-seta"></i>
+          </a>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="carrossel-item">
+          <a href="https://clickpromo.app/vini1" target="_blank" rel="noopener" class="publicidade-link">
+            <span class="publicidade-tag" style="background: #6366f1;">Premium</span>
+            <span class="publicidade-texto">Ganhe cashback direto nas suas compras. Aproveite!</span>
+            <i class="fas fa-arrow-right publicidade-seta"></i>
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Indicadores Minimalistas -->
+      <div class="carrossel-indicadores" id="carrosselIndicadores">
+        <span class="indicador ativo" onclick="mudarSlide(0)"></span>
+        <span class="indicador" onclick="mudarSlide(1)"></span>
+        <span class="indicador" onclick="mudarSlide(2)"></span>
+      </div>
+    </div>
+  </main>
+
+  <div class="footer-fixed">ListaCerta Pro &copy; 2026</div>
+
+  <script>
+    const inputNome = document.getElementById("nomeItem");
+    const inputQuantidade = document.getElementById("quantidadeItem");
+    const inputPreco = document.getElementById("precoItem");
+    const addBtn = document.getElementById("addBtn");
+    const btnVoz = document.getElementById("btnVoz");
+    const listaContainer = document.getElementById("itensLista");
+    const totalSpan = document.getElementById("totalPreco");
+
+    // Carregar dados do LocalStorage ou iniciar vazio
+    let itens = JSON.parse(localStorage.getItem("listaCerta_dados")) || [];
+
+    // --- RECONHECIMENTO DE VOZ ---
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (Speech) {
+      const recognition = new Speech();
+      recognition.lang = 'pt-BR';
+
+      btnVoz.addEventListener('click', () => recognition.start());
+
+      recognition.onstart = () => {
+        btnVoz.classList.add('recording');
+        inputNome.placeholder = "Pode falar...";
+      };
+
+      recognition.onresult = (event) => {
+        const fala = event.results[0][0].transcript;
+        inputNome.value = fala.charAt(0).toUpperCase() + fala.slice(1);
+      };
+
+      recognition.onend = () => {
+        btnVoz.classList.remove('recording');
+        inputNome.placeholder = "O que vamos comprar?";
+      };
+    }
+
+    // --- FUNÇÕES DE LÓGICA ---
+
+    function salvar() {
+      localStorage.setItem("listaCerta_dados", JSON.stringify(itens));
+      renderizar();
+    }
+
+    function renderizar() {
+      listaContainer.innerHTML = "";
+      let total = 0;
+
+      itens.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = `item ${item.comprado ? 'item-comprado' : ''}`;
+        
+        div.innerHTML = `
+          <div class="item-left">
+            <input type="checkbox" class="checkbox-custom" ${item.comprado ? 'checked' : ''} onchange="toggle(${index})">
+            <div>
+              <span class="item-name">${item.nome}</span>
+              <span class="item-sub">${item.quantidade}x • R$ ${item.preco.toFixed(2)}</span>
+            </div>
+          </div>
+          <button class="btn-delete" onclick="remover(${index})"><i class="fas fa-trash"></i></button>
+        `;
+        
+        listaContainer.appendChild(div);
+        if (!item.comprado) total += (item.preco * item.quantidade);
+      });
+
+      totalSpan.textContent = total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function adicionar() {
+      const nome = inputNome.value.trim();
+      const qtd = parseInt(inputQuantidade.value) || 1;
+      const preco = parseFloat(inputPreco.value) || 0;
+
+      if (!nome) return;
+
+      itens.push({ nome, quantidade: qtd, preco, comprado: false });
+      inputNome.value = "";
+      inputPreco.value = "";
+      inputQuantidade.value = "1";
+      salvar();
+    }
+
+    window.toggle = (idx) => { itens[idx].comprado = !itens[idx].comprado; salvar(); };
+    window.remover = (idx) => { itens.splice(idx, 1); salvar(); };
+
+    addBtn.addEventListener("click", adicionar);
+    inputNome.addEventListener("keypress", (e) => e.key === "Enter" && adicionar());
+
+    // --- LÓGICA DO CARROSSEL ---
+    let slideAtual = 0;
+    const track = document.getElementById("carrosselTrack");
+    const indicadores = document.querySelectorAll(".indicador");
+    const totalSlides = indicadores.length;
+
+    function mudarSlide(index) {
+      slideAtual = index;
+      track.style.transform = `translateX(-${slideAtual * 100}%)`;
+      
+      indicadores.forEach((ind, i) => {
+        if (i === slideAtual) {
+          ind.classList.add("ativo");
+        } else {
+          ind.classList.remove("ativo");
+        }
+      });
+    }
+
+    // Transição automática estável a cada 4 segundos
+    setInterval(() => {
+      let proximoSlide = (slideAtual + 1) % totalSlides;
+      mudarSlide(proximoSlide);
+    }, 4000);
+
+    // Iniciar app
+    renderizar();
+  </script>
+</body>
+</html>
